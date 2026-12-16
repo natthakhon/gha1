@@ -24,3 +24,30 @@ jobs:
 
       - name: Build
         run: dotnet build --no-restore --configuration Release
+
+      - name: Publish
+        run: dotnet publish --no-restore --configuration Release --output ./publish
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-api-publish
+          path: ./publish
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: self-hosted
+
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: basic-api-publish
+          path: ./publish
+
+      - name: Deploy to local folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "D:\deploy\basic-api" | Out-Null
+          Copy-Item -Path ".\publish\*" -Destination "D:\deploy\basic-api" -Recurse -Force
