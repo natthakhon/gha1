@@ -29,5 +29,7 @@ namespace basic.Controllers
             })
             .ToArray();
         }
+        [HttpGet("test")]
+        public IActionResult GetTest() => Ok(new { branch = "test", status = "ready" });
     }
 }
