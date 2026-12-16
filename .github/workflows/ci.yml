@@ -47,7 +47,7 @@ jobs:
           path: ./publish
 
       - name: Deploy to local folder
-        shell: pwsh
+        shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path "D:\deploy\basic-api" | Out-Null
           Copy-Item -Path ".\publish\*" -Destination "D:\deploy\basic-api" -Recurse -Force
