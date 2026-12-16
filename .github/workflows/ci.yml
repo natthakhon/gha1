@@ -50,6 +50,9 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          Get-ChildItem -Path ".\publish" -Force
-          New-Item -ItemType Directory -Force -Path "D:\deploy\basic-api" | Out-Null
-          Copy-Item -Path ".\publish\*" -Destination "D:\deploy\basic-api" -Recurse -Force
+          $src = Join-Path $PWD "publish"
+          $dst = "D:\deploy\basic-api"
+          Write-Host "Source: $src | Exists: $(Test-Path $src)"
+          Get-ChildItem -Path $src -Force | Select-Object -First 15 Name
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          Copy-Item -Path "$src\*" -Destination $dst -Recurse -Force
