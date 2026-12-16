@@ -49,5 +49,7 @@ jobs:
       - name: Deploy to local folder
         shell: powershell
         run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem -Path ".\publish" -Force
           New-Item -ItemType Directory -Force -Path "D:\deploy\basic-api" | Out-Null
           Copy-Item -Path ".\publish\*" -Destination "D:\deploy\basic-api" -Recurse -Force
