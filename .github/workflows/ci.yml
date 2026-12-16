@@ -2,7 +2,7 @@ name: .NET 8 CI
 
 "on":
   push:
-    branches: [ main ]
+    branches: [ main,test ]
   pull_request:
     branches: [ main ]
 
