@@ -2,7 +2,7 @@ name: .NET 8 CI
 
 "on":
   push:
-    branches: [ main,test ]
+    branches: [ main, test ]
   pull_request:
     branches: [ main ]
 
@@ -48,11 +48,14 @@ jobs:
 
       - name: Deploy to local folder
         shell: powershell
+        env:
+          API_DEMO_KEY: ${{ secrets.API_DEMO_KEY }}
         run: |
           $ErrorActionPreference = 'Stop'
           $src = Join-Path $PWD "publish"
           $dst = "D:\deploy\basic-api"
           Write-Host "Source: $src | Exists: $(Test-Path $src)"
+          Write-Host "API_DEMO_KEY present: $(-not [string]::IsNullOrEmpty($env:API_DEMO_KEY))"
           Get-ChildItem -Path $src -Force | Select-Object -First 15 Name
           New-Item -ItemType Directory -Force -Path $dst | Out-Null
           Copy-Item -Path "$src\*" -Destination $dst -Recurse -Force
