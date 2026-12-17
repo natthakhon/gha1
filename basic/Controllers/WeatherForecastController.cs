@@ -31,5 +31,20 @@ namespace basic.Controllers
         }
         [HttpGet("test")]
         public IActionResult GetTest() => Ok(new { branch = "test", status = "ready" });
+
+        [HttpGet("secret")]
+        public IActionResult GetSecret([FromServices] IConfiguration config)
+        {
+            var demoKey = config["API_DEMO_KEY"] ?? config["ApiDemo:Key"];
+            var hasDemoKey = !string.IsNullOrWhiteSpace(demoKey);
+
+            return Ok(new
+            {
+                branch = "test",
+                status = "ready",
+                hasDemoKey,
+                keyLength = hasDemoKey ? demoKey!.Length : 0
+            });
+        }
     }
 }
