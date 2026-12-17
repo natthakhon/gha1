@@ -46,5 +46,18 @@ namespace basic.Controllers
                 keyLength = hasDemoKey ? demoKey!.Length : 0
             });
         }
+        [HttpGet("health")]
+        public IActionResult GetHealth([FromServices] IConfiguration config, [FromServices] IHostEnvironment env)
+        {
+            var hasDemoKey = !string.IsNullOrWhiteSpace(config["API_DEMO_KEY"]);
+
+            return Ok(new
+            {
+                status = "healthy",
+                environment = env.EnvironmentName,
+                hasDemoKey,
+                utcTime = DateTime.UtcNow
+            });
+        }
     }
 }
