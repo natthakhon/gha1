@@ -52,22 +52,33 @@ jobs:
           API_DEMO_KEY: ${{ secrets.API_DEMO_KEY }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $serviceName = "BasicApi"
           $src = Join-Path $PWD "publish"
           $dst = "D:\deploy\basic-api"
           $backupRoot = "D:\deploy\backups"
           $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
           $backupDir = Join-Path $backupRoot "basic-api-$stamp"
+          $hadExisting = $false
+          $stoppedService = $false
 
           try {
-            Write-Host "PWD=$PWD SRC=$src DST=$dst BACKUP=$backupDir"
+            Write-Host "PWD=$PWD SRC=$src DST=$dst BACKUP=$backupDir SERVICE=$serviceName"
             $srcFiles = Get-ChildItem -Path $src -Force -ErrorAction SilentlyContinue
             Write-Host "SRC count: $($srcFiles.Count)"
             if (-not $srcFiles) {
               throw "Publish artifact folder is empty: $src"
             }
-
+            
             New-Item -ItemType Directory -Force -Path $dst | Out-Null
             New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
+
+            $svc = Get-Service -Name $serviceName
+            if ($svc.Status -ne 'Stopped') {
+              Write-Host "Stopping service $serviceName..."
+              Stop-Service -Name $serviceName -Force
+              $svc.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
+            }
+            $stoppedService = $true
 
             $hadExisting = (Get-ChildItem -Path $dst -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0
             if ($hadExisting) {
@@ -93,5 +104,12 @@ jobs:
               robocopy $backupDir $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
             }
             throw
+          }
+          } finally {
+            if ($stoppedService) {
+              Write-Host "Starting service $serviceName..."
+              Start-Service -Name $serviceName
+              (Get-Service -Name $serviceName).WaitForStatus('Running', [TimeSpan]::FromSeconds(30))
+            }
           }
           exit 0
