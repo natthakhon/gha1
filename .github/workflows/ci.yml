@@ -1,4 +1,5 @@
 name: .NET 8 CI
+
 "on":
   push:
     branches: [ main, test ]
