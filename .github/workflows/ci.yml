@@ -84,13 +84,12 @@ jobs:
             if ($hadExisting) {
               New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
               Copy-Item -Path "$dst\*" -Destination $backupDir -Recurse -Force
-
+              throw "forced rollback drill"
               Get-ChildItem $backupRoot -Directory |
                 Sort-Object Name -Descending |
                 Select-Object -Skip 3 |
                 Remove-Item -Recurse -Force
             }
-
             robocopy $src $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
             $rc = $LASTEXITCODE
             Write-Host "robocopy exit code: $rc"
