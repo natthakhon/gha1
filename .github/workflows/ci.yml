@@ -20,13 +20,13 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore
+        run: dotnet restore basic/basic.csproj -r win-x64
 
       - name: Build
-        run: dotnet build --no-restore --configuration Release
+        run: dotnet build basic/basic.csproj --no-restore --configuration Release
 
       - name: Publish
-        run: dotnet publish --no-restore --configuration Release -r win-x64 --self-contained false --output ./publish
+        run: dotnet publish basic/basic.csproj --no-restore --configuration Release -r win-x64 --self-contained false --output ./publish
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
