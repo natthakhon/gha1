@@ -104,7 +104,6 @@ jobs:
               robocopy $backupDir $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
             }
             throw
-          }
           } finally {
             if ($stoppedService) {
               Write-Host "Starting service $serviceName..."
