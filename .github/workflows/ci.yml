@@ -84,7 +84,6 @@ jobs:
             if ($hadExisting) {
               New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
               Copy-Item -Path "$dst\*" -Destination $backupDir -Recurse -Force
-              throw "forced rollback drill"
               Get-ChildItem $backupRoot -Directory |
                 Sort-Object Name -Descending |
                 Select-Object -Skip 3 |
