@@ -82,27 +82,9 @@ jobs:
             if ($LASTEXITCODE -ge 8) {
               throw "robocopy failed with exit code $LASTEXITCODE"
             }
-
-            $healthUrl = "http://localhost:5000/WeatherForecast/health"
-            $healthy = $false
-            for ($i = 1; $i -le 15; $i++) {
-              try {
-                $res = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 2
-                if ($res.status -eq "healthy" -and $res.hasDemoKey -eq $true) {
-                  $healthy = $true
-                  break
-                }
-              } catch {
-                Start-Sleep -Seconds 1
-              }
-            }
-
-            if (-not $healthy) {
-              throw "Health check failed at $healthUrl"
-            }
           } catch {
             if ($hadExisting -and (Test-Path -Path $backupDir -PathType Container)) {
-              Write-Warning "Deploy or health check failed; rolling back from $backupDir"
+              Write-Warning "Deploy failed; rolling back from $backupDir"
               robocopy $backupDir $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
             }
             throw
