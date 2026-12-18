@@ -81,9 +81,10 @@ jobs:
             }
 
             robocopy $src $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
-            Write-Host "robocopy exit code: $LASTEXITCODE"
-            if ($LASTEXITCODE -ge 8) {
-              throw "robocopy failed with exit code $LASTEXITCODE"
+            $rc = $LASTEXITCODE
+            Write-Host "robocopy exit code: $rc"
+            if ($rc -ge 8) {
+              throw "robocopy failed with exit code $rc"
             }
           } catch {
             Write-Error "Deploy failed at line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"
@@ -93,3 +94,4 @@ jobs:
             }
             throw
           }
+          exit 0
