@@ -58,33 +58,37 @@ jobs:
           $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
           $backupDir = Join-Path $backupRoot "basic-api-$stamp"
 
-          $srcFiles = Get-ChildItem -Path $src -Force -ErrorAction SilentlyContinue
-          if (-not $srcFiles) {
-            throw "Publish artifact folder is empty: $src"
-          }
-
-          New-Item -ItemType Directory -Force -Path $dst | Out-Null
-          New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
-
-          $hadExisting = (Get-ChildItem -Path $dst -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0
-          if ($hadExisting) {
-            New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
-            Copy-Item -Path "$dst\*" -Destination $backupDir -Recurse -Force
-
-            Get-ChildItem $backupRoot -Directory |
-              Sort-Object Name -Descending |
-              Select-Object -Skip 3 |
-              Remove-Item -Recurse -Force
-          }
-
           try {
+            Write-Host "PWD=$PWD SRC=$src DST=$dst BACKUP=$backupDir"
+            $srcFiles = Get-ChildItem -Path $src -Force -ErrorAction SilentlyContinue
+            Write-Host "SRC count: $($srcFiles.Count)"
+            if (-not $srcFiles) {
+              throw "Publish artifact folder is empty: $src"
+            }
+
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
+
+            $hadExisting = (Get-ChildItem -Path $dst -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0
+            if ($hadExisting) {
+              New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+              Copy-Item -Path "$dst\*" -Destination $backupDir -Recurse -Force
+
+              Get-ChildItem $backupRoot -Directory |
+                Sort-Object Name -Descending |
+                Select-Object -Skip 3 |
+                Remove-Item -Recurse -Force
+            }
+
             robocopy $src $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
+            Write-Host "robocopy exit code: $LASTEXITCODE"
             if ($LASTEXITCODE -ge 8) {
               throw "robocopy failed with exit code $LASTEXITCODE"
             }
           } catch {
+            Write-Error "Deploy failed at line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"
             if ($hadExisting -and (Test-Path -Path $backupDir -PathType Container)) {
-              Write-Warning "Deploy failed; rolling back from $backupDir"
+              Write-Warning "Rolling back from $backupDir"
               robocopy $backupDir $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
             }
             throw
