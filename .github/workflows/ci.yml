@@ -52,57 +52,58 @@ jobs:
           API_DEMO_KEY: ${{ secrets.API_DEMO_KEY }}
         run: |
           $ErrorActionPreference = 'Stop'
-	  $src = Join-Path $PWD "publish"
-	  $dst = "D:\deploy\basic-api"
-	  $backupRoot = "D:\deploy\backups"
-	  $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-	  $backupDir = Join-Path $backupRoot "basic-api-$stamp"
+          $src = Join-Path $PWD "publish"
+          $dst = "D:\deploy\basic-api"
+          $backupRoot = "D:\deploy\backups"
+          $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+          $backupDir = Join-Path $backupRoot "basic-api-$stamp"
 
-	  $srcFiles = Get-ChildItem -Path $src -Force -ErrorAction SilentlyContinue
-	  if (-not $srcFiles) {
-	    throw "Publish artifact folder is empty: $src"
-	  }
-
-	  New-Item -ItemType Directory -Force -Path $dst | Out-Null
-	  New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
-
-	  $hadExisting = (Get-ChildItem -Path $dst -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0
-	  if ($hadExisting) {
-  	    New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
-	    Copy-Item -Path "$dst\*" -Destination $backupDir -Recurse -Force
-
-	    Get-ChildItem $backupRoot -Directory |
-    	    Sort-Object Name -Descending |
-            Select-Object -Skip 3 |
-            Remove-Item -Recurse -Force
+          $srcFiles = Get-ChildItem -Path $src -Force -ErrorAction SilentlyContinue
+          if (-not $srcFiles) {
+            throw "Publish artifact folder is empty: $src"
           }
+
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
+
+          $hadExisting = (Get-ChildItem -Path $dst -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0
+          if ($hadExisting) {
+            New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+            Copy-Item -Path "$dst\*" -Destination $backupDir -Recurse -Force
+
+            Get-ChildItem $backupRoot -Directory |
+              Sort-Object Name -Descending |
+              Select-Object -Skip 3 |
+              Remove-Item -Recurse -Force
+          }
+
           try {
-  	    robocopy $src $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
-	    if ($LASTEXITCODE -ge 8) {
-	      throw "robocopy failed with exit code $LASTEXITCODE"
-	    }
+            robocopy $src $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
+            if ($LASTEXITCODE -ge 8) {
+              throw "robocopy failed with exit code $LASTEXITCODE"
+            }
 
-	    $healthUrl = "http://localhost:5000/WeatherForecast/health"
-	    $healthy = $false
-	    for ($i = 1; $i -le 15; $i++) {
-	      try {
-	        $res = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 2
-	        if ($res.status -eq "healthy" -and $res.hasDemoKey -eq $true) {
-	          $healthy = $true
-	          break
-	        }
-	      } catch {
-	        Start-Sleep -Seconds 1
-	      }
-	    }
+            $healthUrl = "http://localhost:5000/WeatherForecast/health"
+            $healthy = $false
+            for ($i = 1; $i -le 15; $i++) {
+              try {
+                $res = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 2
+                if ($res.status -eq "healthy" -and $res.hasDemoKey -eq $true) {
+                  $healthy = $true
+                  break
+                }
+              } catch {
+                Start-Sleep -Seconds 1
+              }
+            }
 
-	    if (-not $healthy) {
-	      throw "Health check failed at $healthUrl"
-	    }
-	  } catch {
-	    if ($hadExisting -and (Test-Path -Path $backupDir -PathType Container)) {
-	      Write-Warning "Deploy or health check failed; rolling back from $backupDir"
-	      robocopy $backupDir $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
-	    }
-	    throw
-	  }
+            if (-not $healthy) {
+              throw "Health check failed at $healthUrl"
+            }
+          } catch {
+            if ($hadExisting -and (Test-Path -Path $backupDir -PathType Container)) {
+              Write-Warning "Deploy or health check failed; rolling back from $backupDir"
+              robocopy $backupDir $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
+            }
+            throw
+          }
