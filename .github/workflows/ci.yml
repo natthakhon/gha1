@@ -97,7 +97,7 @@ jobs:
               throw "robocopy failed with exit code $rc"
             }
           } catch {
-            Write-Error "Deploy failed at line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"
+            Write-Host "::error::Deploy failed at line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"
             if ($hadExisting -and (Test-Path -Path $backupDir -PathType Container)) {
               Write-Warning "Rolling back from $backupDir"
               robocopy $backupDir $dst /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS | Out-Null
