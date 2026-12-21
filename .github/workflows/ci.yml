@@ -5,6 +5,9 @@ name: .NET 8 CI
     branches: [ main, test ]
   pull_request:
     branches: [ main ]
+concurrency:
+  group: deploy-basic-api-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
