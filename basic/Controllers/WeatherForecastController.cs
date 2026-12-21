@@ -6,6 +6,7 @@ namespace basic.Controllers
     [Route("[controller]")]
     public class WeatherForecastController : ControllerBase
     {
+        private string xxx = "This is a test string for demonstration purposes.";
         private static readonly string[] Summaries = new[]
         {
             "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
