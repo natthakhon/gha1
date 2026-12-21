@@ -58,7 +58,8 @@ namespace basic.Controllers
                 hasDemoKey,
                 utcTime = DateTime.UtcNow,
                 test = "This is a test endpoint for health checks.",
-                anothertest = "This is another test endpoint for health checks."
+                anothertest = "This is another test endpoint for health checks.",
+                moretest = "This is yet another test endpoint for health checks."
             });
         }
     }
