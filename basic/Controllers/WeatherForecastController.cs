@@ -56,7 +56,9 @@ namespace basic.Controllers
                 status = "healthy",
                 environment = env.EnvironmentName,
                 hasDemoKey,
-                utcTime = DateTime.UtcNow
+                utcTime = DateTime.UtcNow,
+                test = "This is a test endpoint for health checks.",
+                anothertest = "This is another test endpoint for health checks."
             });
         }
     }
